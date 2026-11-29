@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Arrivo",
+    "slug": "arrivo",
+    "scheme": "arrivo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {"package": "com.arrivo.schoolbus", "edgeToEdgeEnabled": true},
+    "plugins": ["expo-router", "expo-font"]
+  }
+}
