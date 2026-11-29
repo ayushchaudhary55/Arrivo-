@@ -13,7 +13,7 @@ npm ci
 npx expo start
 ```
 
-Open the project in a compatible Expo Go Android client or build the standalone preview using [DEPLOYMENT.md](DEPLOYMENT.md). In the app choose **Driver → Start demo trip**, then switch to **Parent**. The demo uses one synthetic bus and runs without a backend, API keys, or GPS permissions.
+Open the project in a compatible Expo Go Android client or build the standalone preview using [DEPLOYMENT.md](DEPLOYMENT.md). In the app choose **Driver → Start demo trip**, then switch to **Parent**. The demo uses one synthetic bus and runs without a backend, API keys, or GPS permissions. A separately configured school screen supports provisioned sign-in, authenticated assignments and driver updates. See [DEPLOYMENT.md](DEPLOYMENT.md) for setup and [FEATURE_STATUS.md](FEATURE_STATUS.md) for verification status.
 
 ## Project documentation
 

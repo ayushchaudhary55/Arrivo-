@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -75,6 +76,7 @@ export default function Dashboard() {
   const active = trip.phase === 'active';
   const upcoming = arrivals(trip, stops, now);
   const assigned = upcoming.find(item => item.name === stops[1].name);
+  const selectedArrival = upcoming.find(item => item.name === stops[selectedStop].name);
   const leave = assigned ? departure(assigned.time, now, Number(walk), Number(buffer)) : null;
   const remaining = assigned ? Math.ceil((assigned.time - now) / minute) : null;
   const location = freshness(trip.fix, now);
@@ -127,7 +129,7 @@ export default function Dashboard() {
             </Pressable>)}
           </View>
           <Text style={s.label}>{stops[selectedStop].name} · {selectedStop <= trip.reached ? 'Reached' :
-            upcoming.find(item => item.name === stops[selectedStop].name)?.source ?? 'Awaiting estimate'}</Text>
+            selectedArrival ? time(selectedArrival.time) + ' · ' + selectedArrival.source : 'Awaiting estimate'}</Text>
           <Text style={s.small}>{trip.fix ? positionLabel + ' · observed ' + time(trip.fix.at) + ' · ' +
             trip.fix.lat.toFixed(4) + ', ' + trip.fix.lon.toFixed(4) : 'No position sample received'}</Text>
         </Card>
@@ -181,6 +183,8 @@ export default function Dashboard() {
           <View key={index} style={s.line}><Text style={[s.label, s.event]}>{event.label}</Text><Text style={s.small}>{time(event.at)}</Text></View>
         ) : <Text style={s.small}>Switch to Driver to start a synthetic trip.</Text>}
       </Card>
+      {process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?
+        <Link href="/school" style={[s.footer, s.secondaryText]}>Sign in to your school</Link> : null}
       <Text style={s.footer}>Demo profiles and coordinates stay on this device. Trip activity resets when the app restarts.</Text>
     </ScrollView>
   </SafeAreaView>;
