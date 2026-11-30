@@ -25,7 +25,7 @@ npx supabase db push
 Copy-Item .env.example .env.local
 ```
 
-Populate the HTTPS project URL and `sb_publishable_` key in `.env.local`. Enable email/password authentication. If enabling public registration, require email confirmation. Signup creates an identity only. Staff must provision memberships and assignments in a trusted administrative workflow. Use a confirmation template that lets the user confirm through their browser and then sign in again in the app. In the **Reset Password** email template, include `{{ .Token }}` as the recovery code. Ensure configured SMTP can deliver to your test address. Never use a service key in the public app configuration.
+Populate the HTTPS project URL and `sb_publishable_` key in `.env.local`. Enable email/password authentication. If enabling public registration, require email confirmation. Signup saves an identity and self-reported account details. The requested role, city and school are profile metadata. Staff must provision memberships and assignments in a trusted administrative workflow. Use a confirmation template that lets the user confirm through their browser and then sign in again in the app. In the **Reset Password** email template, include `{{ .Token }}` as the recovery code. Ensure configured SMTP can deliver to your test address. Never use a service key in the public app configuration.
 
 ## EAS APK
 

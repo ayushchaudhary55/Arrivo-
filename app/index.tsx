@@ -8,6 +8,8 @@ import { demoProfileKey, readDemoProfile } from '../src/fleet';
 import { supabase } from '../src/supabase';
 import { ui } from '../src/ui';
 
+const accountTypes = ['Parent', 'Driver or attendant', 'School administrator'] as const;
+type AccountType = typeof accountTypes[number];
 type Mode = 'login' | 'signup' | 'recover' | 'reset';
 
 export default function Welcome() {
@@ -19,6 +21,10 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(true);
   const [message, setMessage] = useState('');
+  const [name, setName] = useState('');
+  const [role, setRole] = useState<AccountType>('Parent');
+  const [school, setSchool] = useState('');
+  const [city, setCity] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -55,6 +61,7 @@ export default function Welcome() {
     if ((mode === 'login' && !password) || ((mode === 'signup' || mode === 'reset') && password.length < 8)) {
       return setMessage(mode === 'login' ? 'Enter your password.' : 'Use at least eight characters.');
     }
+    if (mode === 'signup' && (!name.trim() || !school.trim() || !city.trim())) return setMessage('Enter your name, city and school.');
     if (mode === 'reset' && !/^\d{6,10}$/.test(code)) return setMessage('Enter the recovery code from your email.');
     setBusy(true);
     setMessage('');
@@ -76,7 +83,10 @@ export default function Welcome() {
         change('login');
         setMessage('Password updated. Sign in with your new password.');
       } else if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email: address, password });
+        const { data, error } = await supabase.auth.signUp({
+          email: address, password,
+          options: { data: { display_name: name.trim(), requested_role: role, requested_school: school.trim(), requested_city: city.trim() } },
+        });
         if (error) throw error;
         if (data.session) router.replace('/school');
         else setMessage('Check your inbox for a confirmation email. Your school must approve access.');
@@ -103,6 +113,15 @@ export default function Welcome() {
     {checking ? <ActivityIndicator accessibilityLabel="Restoring access" /> : <View style={ui.card}>
       <Text style={ui.title}>{label}</Text>
       {!supabase ? <Text style={ui.body}>School accounts require a configured Supabase project. Demo access is available offline.</Text> : null}
+      {mode === 'signup' ? <>
+        <TextInput accessibilityLabel="Name" placeholder="Name" value={name} onChangeText={setName} maxLength={60} style={ui.input} />
+        <TextInput accessibilityLabel="City" placeholder="City" value={city} onChangeText={setCity} maxLength={60} style={ui.input} />
+        <TextInput accessibilityLabel="School" placeholder="School" value={school} onChangeText={setSchool} maxLength={80} style={ui.input} />
+        <Text style={ui.body}>Requested account type</Text>
+        {accountTypes.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: role === item }}
+          onPress={() => setRole(item)} style={[ui.choice, role === item && ui.selected]}><Text style={ui.body}>{item}</Text></Pressable>)}
+        <Text style={ui.body}>Contact your school to provision access. Signup saves your profile details and requested role.</Text>
+      </> : null}
       <TextInput accessibilityLabel="Email address" placeholder="Email address" value={email} onChangeText={setEmail}
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={ui.input} />
       {mode === 'reset' ? <TextInput accessibilityLabel="Recovery code" placeholder="Recovery code" keyboardType="number-pad"

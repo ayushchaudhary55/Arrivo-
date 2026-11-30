@@ -225,7 +225,7 @@ function Dashboard({ profile, assignment }: { profile: DemoProfile; assignment: 
 
       {role === 'School' && <Card>
         <Text style={s.title}>{assignment.school.name} fleet</Text>
-        <Text style={s.small}>3 buses · {assignment.school.buses.filter(item => trips[item.id]?.phase === 'active').length} active · {assignment.school.buses.filter(item => status(trips[item.id]) === 'Delayed').length} delayed · {assignment.school.buses.filter(item => trips[item.id]?.phase === 'completed').length} complete</Text>
+        <Text style={s.small}>3 buses · {assignment.school.buses.filter(item => trips[item.id]?.phase === 'active').length} active · {assignment.school.buses.filter(item => status(trips[item.id]) === 'Delayed').length} delayed · {assignment.school.buses.filter(item => trips[item.id]?.phase === 'completed').length} complete · {assignment.school.buses.filter(item => status(trips[item.id]) === 'Not started').length} not started</Text>
         {assignment.school.buses.map(item => {
           const current = trips[item.id];
           const next = (current?.reached ?? -1) + 1;
