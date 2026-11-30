@@ -27,6 +27,9 @@ export function schoolApi(url: string, publishableKey: string, accessToken: stri
       request<string>('rpc/start_trip', { target_school: school, target_bus: bus, request_id: id }),
     consent: (trip: string, id: string) => event(trip, id, 'consent'),
     pause: (trip: string, id: string) => event(trip, id, 'pause'),
+    hold: (trip: string, id: string) => event(trip, id, 'hold'),
+    resume: (trip: string, id: string) => event(trip, id, 'resume'),
+    skip: (trip: string, id: string, sequence: number, reason: string) => event(trip, id, 'skip', { sequence, reason }),
     end: (trip: string, id: string) => event(trip, id, 'end'),
     reach: (trip: string, id: string, sequence: number) => event(trip, id, 'reach', { sequence }),
     manual: (trip: string, id: string, minutes: number, reason: string) =>

@@ -17,6 +17,7 @@ grant usage on schema auth to authenticated, anon;
 create publication supabase_realtime;
 `);
 await exec(await readFile(new URL('../supabase/migrations/202611300001_arrivo.sql', import.meta.url),'utf8'));
+await exec(await readFile(new URL('../supabase/migrations/202611300002_trip_lifecycle.sql', import.meta.url), 'utf8'));
 await exec(`
 insert into auth.users values (${lit(1)}),(${lit(2)}),(${lit(3)}),(${lit(4)}),(${lit(5)});
 insert into schools values (${lit(10)},'One'),(${lit(20)},'Two');
@@ -42,6 +43,7 @@ await assert.rejects(event(43, 'position', '{"latitude":28,"longitude":77,"obser
 await event(43,'position','position');
 await event(44,'manual','{"minutes":8,"reason":"Traffic"}');
 assert.equal((await result('select manual_author from trips'))[0].manual_author,id(1));
+assert.equal((await result("select reason from trip_events where kind = 'manual'"))[0].reason, 'Traffic');
 await as(2);
 assert.equal((await result('select * from trip_positions')).length,1);
 await as(3);
@@ -59,9 +61,15 @@ assert.equal((await result('select reached_sequence, manual_at from trips'))[0].
 assert.equal((await result('select manual_at from trips'))[0].manual_at,null);
 await event(46,'pause');
 assert.equal((await result('select * from trip_positions')).length,0);
-await event(47,'end');
-await event(47,'end');
-await assert.rejects(event(48,'reach','{"sequence":2}'), /Trip ended/);
+await event(47,'hold');
+await assert.rejects(event(48,'reach','{"sequence":2}'), /Trip paused/);
+await event(49,'resume');
+await assert.rejects(event(48,'reach','{"sequence":1}'), /Expected the next stop/);
+await event(48,'reach','{"sequence":2}');
+await event(48,'reach','{"sequence":2}');
+assert.equal((await result('select outcome from trips'))[0].outcome, 'completed');
+assert.equal((await result("select count(*)::int as count from trip_events where kind = 'reach'"))[0].count, 2);
+await assert.rejects(event(50,'reach','{"sequence":2}'), /Trip ended/);
 await exec('reset role; delete from driver_assignments');
 await as(1);
 await assert.rejects(exec(start), /assignment required/i);

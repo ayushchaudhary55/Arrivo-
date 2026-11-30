@@ -1,5 +1,6 @@
 import 'react-native-url-polyfill/auto';
 
+import * as SecureStore from 'expo-secure-store';
 import { createClient } from '@supabase/supabase-js';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -14,7 +15,7 @@ function makeSchoolClient() {
   try {
     if (new URL(url).protocol !== 'https:') return null;
     return createClient(url, publishableKey, {
-      auth: { persistSession: false, detectSessionInUrl: false },
+      auth: { persistSession: true, detectSessionInUrl: false, storage: { getItem: SecureStore.getItemAsync, setItem: SecureStore.setItemAsync, removeItem: SecureStore.deleteItemAsync } },
     });
   } catch {
     return null;

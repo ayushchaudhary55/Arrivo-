@@ -7,3 +7,5 @@ An API is a contract for requests between programs. An authenticated session pro
 An ETA is an estimated arrival time. Add planned segment minutes to the last checkpoint, apply the current manual or recent position estimate when available, and add more segments for later stops. Open `scripts/arrival.test.ts` to see the arithmetic in timestamp form.
 
 Android location permission allows an app to read position under conditions chosen by the user. App-level consent governs whether Arrivo shares that position with the school. Both are necessary for a real integration. This preview uses synthetic samples.
+
+On first launch select **Explore offline demo**. Each selection narrows the next list. After onboarding, reopening the app restores the profile. The demo route progression lives in application memory. Authenticated sessions use Expo SecureStore, which stores credentials through the Android platform instead of the general-purpose demo preferences store.

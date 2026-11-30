@@ -9,3 +9,8 @@
 ## Two-minute demonstration
 
 Open Parent and show the assigned stop. Start a synthetic trip under Driver and return to Parent to show departure guidance. In Driver report an ETA with the reason “Traffic”. Show its attribution and the changed downstream arrivals in School. Under Driver enable sharing, publish a sample, pause sharing, then end the trip.
+
+- **Why store an expected stop with each confirmation?** A delayed tap or retry must target the stop the attendant was looking at. The reducer and database reject a mismatched sequence, so one tap cannot advance an unrelated stop.
+- **How do demo and school accounts differ?** The demo has a local role switch and fictional data. A school login restores an encrypted session and receives only server-authorized assignments.
+
+For the V2 demo, select Hathras and HT-01. Start its trip, confirm the first stop and show the next destination. Switch to School to show HT-02 and HT-03 remain idle. Return to Driver and complete the route.

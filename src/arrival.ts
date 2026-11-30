@@ -2,8 +2,11 @@ export type Stop = { name: string; minutes: number };
 export type Fix = { at: number; lat: number; lon: number; remaining: number };
 export type Manual = { at: number; arrival: number; author: string; reason: string };
 export type Trip = {
-  phase: 'ready' | 'active' | 'ended';
+  phase: 'ready' | 'active' | 'ended' | 'completed' | 'paused';
   reached: number;
+  completedAt?: number;
+  confirmations?: { index: number; at: number; skipped?: boolean }[];
+  pausedAt?: number;
   anchor: number;
   sharing: boolean;
   fix?: Fix;
@@ -11,7 +14,8 @@ export type Trip = {
   history: { label: string; at: number }[];
 };
 export type Action = (
-  { kind: 'start' | 'end' | 'reach' | 'pause' | 'consent' }
+  { kind: 'start' | 'end' | 'pause' | 'consent' | 'hold' | 'resume' }
+  | { kind: 'reach' | 'skip'; expected?: number; reason?: string }
   | { kind: 'fix'; lat: number; lon: number; remaining: number }
   | { kind: 'manual'; minutes: number; author: string; reason: string }
 ) & { at: number };
@@ -30,11 +34,20 @@ export function initialTrip(now: number): Trip {
 
 export function transition(trip: Trip, action: Action, route = stops): Trip {
   const record = (label: string) => [...trip.history, { label, at: action.at }];
-  if (action.kind === 'start' && trip.phase !== 'active') {
+  if (action.kind === 'start' && trip.phase !== 'active' && trip.phase !== 'paused') {
     return { ...initialTrip(action.at), phase: 'active', history: record('Trip started') };
   }
-  if (trip.phase !== 'active') return trip;
+  if (action.at < trip.anchor) return trip;
+  if (trip.phase === 'paused' && action.kind === 'resume') {
+    const pausedFor = action.at - (trip.pausedAt ?? action.at);
+    return { ...trip, phase: 'active', anchor: trip.anchor + pausedFor,
+      manual: trip.manual && { ...trip.manual, arrival: trip.manual.arrival + pausedFor },
+      pausedAt: undefined, history: record('Trip resumed') };
+  }
+  if (trip.phase !== 'active' && !(trip.phase === 'paused' && action.kind === 'end')) return trip;
   switch (action.kind) {
+    case 'hold':
+      return { ...trip, phase: 'paused', pausedAt: action.at, sharing: false, fix: undefined, history: record('Trip paused') };
     case 'end':
       return { ...trip, phase: 'ended', sharing: false, history: record('Trip ended') };
     case 'consent':
@@ -49,9 +62,21 @@ export function transition(trip: Trip, action: Action, route = stops): Trip {
       return { ...trip, manual: { at: action.at, arrival: action.at + action.minutes * minute, author: action.author, reason: action.reason },
         history: record(action.reason || 'Manual ETA updated') };
     case 'reach':
-      if (trip.reached >= route.length - 1) return trip;
-      return { ...trip, reached: trip.reached + 1, anchor: action.at, manual: undefined, fix: undefined,
-        history: record('Reached ' + route[trip.reached + 1].name) };
+    case 'skip': {
+      const index = trip.reached + 1;
+      if (index >= route.length || (action.expected !== undefined && action.expected !== index)) return trip;
+      const skipped = action.kind === 'skip';
+      if (skipped && !action.reason?.trim()) return trip;
+      const completed = index === route.length - 1;
+      return {
+        ...trip, reached: index, anchor: action.at, manual: undefined, fix: undefined,
+        phase: completed ? 'completed' : 'active',
+        sharing: completed ? false : trip.sharing,
+        completedAt: completed ? action.at : undefined,
+        confirmations: [...(trip.confirmations ?? []), { index, at: action.at, skipped }],
+        history: record(skipped ? 'Skipped ' + route[index].name + ' · ' + action.reason : 'Reached ' + route[index].name),
+      };
+    }
     default:
       return trip;
   }
