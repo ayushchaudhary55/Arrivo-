@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Arrivo",
+    "slug": "arrivo",
+    "scheme": "arrivo",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.arrivo.schoolbus",
+      "edgeToEdgeEnabled": true,
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#E4EEFF"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#F4F6F9"
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
+  }
+}
